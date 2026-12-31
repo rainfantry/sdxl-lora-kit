@@ -25,7 +25,7 @@ echo "[4/6] Downloading Wan2.1-I2V-14B-480P model (~82GB)..."
 python -c "from huggingface_hub import snapshot_download; snapshot_download('Wan-AI/Wan2.1-I2V-14B-480P', local_dir='./models/Wan2.1-I2V-14B-480P')"
 
 echo "[5/6] Enabling public gradio URL..."
-sed -i 's/demo.launch()/demo.launch(share=True)/' gradio/i2v_14B_singleGPU.py
+sed -i 's/share=False/share=True/' gradio/i2v_14B_singleGPU.py
 
 echo ""
 echo "============================================"
