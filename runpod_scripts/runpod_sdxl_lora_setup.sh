@@ -120,7 +120,7 @@ fi
 echo ""
 echo "[3.5/7] Installing kohya runtime deps (safe set, no torch touch)..."
 pip install -q \
-    accelerate transformers diffusers safetensors einops ftfy toml \
+    accelerate transformers==4.40.0 diffusers==0.27.2 safetensors einops ftfy toml \
     imagesize voluptuous lycoris-lora prodigyopt dadaptation \
     pytorch-lightning tensorboard altair easygui omegaconf rich \
     opencv-python-headless
