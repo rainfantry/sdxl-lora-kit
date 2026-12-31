@@ -1,6 +1,7 @@
 #!/bin/bash
 # Wan2.1 Image-to-Video setup for RunPod
-# GPU: RTX 4090 or better (24GB+ VRAM)
+# GPU: A100 40GB+ required (14B model uses ~30GB VRAM)
+# NOTE: RTX 4090 (24GB) will OOM. Use animatediff_setup.sh for 24GB cards.
 # Disk: 100GB minimum
 # Time: ~10 min setup, then ready to generate
 #
