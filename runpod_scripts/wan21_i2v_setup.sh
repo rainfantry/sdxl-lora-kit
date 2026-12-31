@@ -1,0 +1,36 @@
+#!/bin/bash
+# Wan2.1 Image-to-Video setup for RunPod
+# GPU: RTX 4090 or better (24GB+ VRAM)
+# Disk: 100GB minimum
+# Time: ~10 min setup, then ready to generate
+#
+# USAGE:
+#   curl -fsSL https://raw.githubusercontent.com/rainfantry/sdxl-lora-kit/master/runpod_scripts/wan21_i2v_setup.sh | bash
+
+set -e
+
+echo "[1/5] Cloning Wan2.1..."
+cd /workspace
+git clone https://github.com/Wan-Video/Wan2.1.git
+cd Wan2.1
+
+echo "[2/5] Installing torch 2.6 (required by Wan2.1)..."
+pip install -q torch==2.6.0 torchvision --index-url https://download.pytorch.org/whl/cu124
+
+echo "[3/5] Installing dependencies..."
+pip install -q -r requirements.txt
+pip install -q gradio
+
+echo "[4/5] Downloading Wan2.1-I2V-14B-480P model (~82GB)..."
+python -c "from huggingface_hub import snapshot_download; snapshot_download('Wan-AI/Wan2.1-I2V-14B-480P', local_dir='./models/Wan2.1-I2V-14B-480P')"
+
+echo ""
+echo "============================================"
+echo "SETUP COMPLETE"
+echo ""
+echo "To launch the UI, run:"
+echo "  cd /workspace/Wan2.1/gradio"
+echo "  python i2v_14B_singleGPU.py --ckpt_dir_480p ../models/Wan2.1-I2V-14B-480P --share"
+echo ""
+echo "The --share flag gives you a public gradio.live URL."
+echo "============================================"
