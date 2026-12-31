@@ -44,13 +44,13 @@ set -e
 # ============================================================
 # CONFIG — edit these per training run
 # ============================================================
-TOKEN="g30rg3wu"                           # your trigger token (rare nonsense word)
+TOKEN="sks_nova"                           # your trigger token (rare nonsense word)
 NUM_REPEATS=20                             # photos repeated per epoch
 EPOCHS=10                                  # total training epochs
 RANK=32                                    # LoRA rank (16-64 for faces, 32 is sweet spot)
 ALPHA=16                                   # LoRA alpha (usually rank/2)
 LEARNING_RATE="1e-4"                       # SDXL LoRA standard
-DATASET_GDRIVE_ID=""                       # google drive file id of dataset.zip
+DATASET_GDRIVE_ID="1T-8Gjd9_ZIXQZCVEl8ERF1ufofX9C9BR"  # google drive file id of dataset.zip
 OUTPUT_NAME="${TOKEN}_lora_v1"             # final lora filename
 
 # ============================================================
