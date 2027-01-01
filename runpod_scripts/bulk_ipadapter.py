@@ -1,57 +1,115 @@
 #!/usr/bin/env python3
 """
-IP-Adapter Bulk Generator
-Curated prompts + Face consistency via IP-Adapter FaceID
-Upload reference_face.png to ComfyUI/input first!
+IP-Adapter Bulk Generator v2
+Randomized prompts + Face consistency
+Upload reference image to ComfyUI/input first!
 """
 
 import json
 import urllib.request
 import random
 import time
-import os
 
 COMFY_URL = "http://127.0.0.1:18188"
+NUM_IMAGES = 50
 
-NEGATIVE = "airbrushed, plastic skin, smooth skin, cartoon, drawing, painting, cgi, blurry, watermark, text, logo, oversaturated, overexposed, painted lips, glossy lips, bad hands, malformed fingers"
+NEGATIVE = "airbrushed, plastic skin, smooth skin, cartoon, drawing, painting, cgi, blurry, watermark, text, logo, oversaturated, overexposed, painted lips, bad hands, malformed fingers"
 
 # ═══════════════════════════════════════════════════════════════════
-# CURATED PROMPTS - Based on reference images
+# RANDOMIZATION POOLS
 # ═══════════════════════════════════════════════════════════════════
-PROMPTS = [
-    # Mirror selfies - full body
-    "sks_nova, woman, white cutout crop top, white ruched mini skirt, platform heels, belly button piercing, full body mirror selfie, standing pose, bedroom with plants, arched mirror, natural lighting, long black hair straight, gold necklace, phone in hand",
-    "sks_nova, woman, black halter cutout crop top, black mini skirt, full body mirror selfie, pink phone case, black handbag on shoulder, belly button piercing, long black straight hair, bedroom mirror, standing pose",
-    "sks_nova, woman, yellow strappy cutout top, yellow skirt, blonde highlights, ponytail, mirror selfie, pink sparkly phone case, bathroom, medium shot, belly button piercing",
 
-    # Close ups / selfies
-    "sks_nova, woman, close up selfie, dark hair center part, natural minimal makeup, small hoop earrings, soft lighting, looking at camera, slight pout, candid",
-    "sks_nova, woman, black halter top, close up portrait, long dark straight hair, small nose ring, minimal makeup, light grey background, looking slightly away, natural lighting",
-    "sks_nova, woman, gold chunky choker necklace with fringe, black top, close up selfie, long dark hair, natural daylight, warm tones, looking at camera",
-
-    # Casual / cozy
-    "sks_nova, woman, silver white hair, black top, holding grey cat, laying down, soft lighting, bedroom, close up face, relaxed pose, natural makeup",
-    "sks_nova, woman, black strapless dress, sitting on bed, looking down, soft moody lighting, candid pose, hand touching head",
-
-    # Outdoor / vacation
-    "sks_nova, woman, bikini, back to camera, walking toward ocean, beach cave framing, full body silhouette, dramatic rocks, sunny day, long dark hair",
-    "sks_nova, woman, green floral print sundress, beach background, golden hour, smiling looking down, tourists in background, candid vacation photo",
-    "sks_nova, woman, black fitted dress, outdoor field, mountains in background, holding wine glass, hand touching hair, full body, golden hour lighting, elegant pose",
-    "sks_nova, woman, pink wrap mini dress, long sleeves, outdoor by pool, full body, gold chunky necklace, strappy heels, hands touching hair, sunny day",
-
+TOPS = [
+    ("cutout crop top", ["white", "black", "pink", "nude"]),
+    ("halter crop top", ["black", "white", "red"]),
+    ("strappy top", ["yellow", "white", "pink"]),
+    ("bodycon dress", ["black", "white", "pink", "red", "nude"]),
+    ("strapless dress", ["black", "white", "red"]),
+    ("wrap mini dress", ["pink", "black", "white", "red"]),
+    ("bikini top", ["black", "white", "pink", "red"]),
+    ("sports bra", ["black", "white", "grey"]),
+    ("oversized tee", ["white", "black", "grey"]),
+    ("silk pajama set", ["pink", "white", "black"]),
+    ("fitted top", ["black", "white", "nude"]),
 ]
 
-QUALITY = ", ultra realistic, natural skin texture, visible pores, film grain, soft natural lighting, window light"
+BOTTOMS = [
+    "mini skirt",
+    "high waisted jeans",
+    "yoga pants",
+    "shorts",
+    "",  # for dresses
+]
+
+BOTTOM_COLORS = ["black", "white", "pink", "nude", "blue"]
+
+ACCESSORIES = [
+    "belly button piercing",
+    "gold necklace",
+    "small hoop earrings",
+    "choker necklace",
+    "",
+    "",  # empty = no accessory sometimes
+]
+
+HAIR = [
+    "long black hair straight",
+    "long dark hair",
+    "ponytail",
+    "messy hair",
+    "hair down",
+]
+
+POSES = [
+    "mirror selfie, standing pose, phone in hand",
+    "close up selfie, looking at camera",
+    "sitting on bed, looking down, candid",
+    "full body, hand touching hair",
+    "close up portrait, slight pout",
+    "laying down, relaxed pose",
+    "medium shot, natural pose",
+]
+
+LOCATIONS = [
+    "bedroom mirror, natural window light",
+    "bedroom with plants, soft lighting",
+    "bathroom mirror, warm lighting",
+    "minimalist bedroom, afternoon sun",
+    "cozy bedroom, soft moody lighting",
+    "gym mirror, bright lighting",
+    "living room, natural light",
+    "hotel room mirror",
+]
+
+QUALITY = ", ultra realistic, natural skin texture, visible pores, film grain, soft natural lighting"
 
 # ═══════════════════════════════════════════════════════════════════
 
-STEPS = 35
-CFG = 6
-WIDTH = 864
-HEIGHT = 1152
-LORA_STRENGTH = 0.75
-IPADAPTER_WEIGHT = 0.85
-DENOISE = 0.8
+
+def build_prompt():
+    # Pick top and its color
+    top_item, top_colors = random.choice(TOPS)
+    top_color = random.choice(top_colors)
+    top = f"{top_color} {top_item}"
+
+    # Bottom (skip if dress)
+    if "dress" in top_item or "pajama" in top_item:
+        bottom = ""
+    else:
+        bottom_item = random.choice([b for b in BOTTOMS if b])
+        bottom_color = random.choice(BOTTOM_COLORS)
+        bottom = f", {bottom_color} {bottom_item}"
+
+    accessory = random.choice(ACCESSORIES)
+    if accessory:
+        accessory = f", {accessory}"
+
+    hair = random.choice(HAIR)
+    pose = random.choice(POSES)
+    location = random.choice(LOCATIONS)
+
+    prompt = f"sks_nova, woman, {top}{bottom}{accessory}, {hair}, {pose}, {location}{QUALITY}"
+    return prompt
 
 
 def queue_prompt(workflow):
@@ -72,12 +130,12 @@ def queue_prompt(workflow):
 
 def main():
     workflow = {
-        "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "pornmaster.safetensors"}},
+        "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "juggernautXL_v9.safetensors"}},
         "2": {"class_type": "VAELoader", "inputs": {"vae_name": "sdxl_vae.safetensors"}},
         "3": {"class_type": "LoraLoader", "inputs": {
             "model": ["1", 0], "clip": ["1", 1],
             "lora_name": "sks_nova_lora_v1.safetensors",
-            "strength_model": LORA_STRENGTH, "strength_clip": LORA_STRENGTH
+            "strength_model": 0.75, "strength_clip": 0.75
         }},
         "4": {"class_type": "UpscaleModelLoader", "inputs": {"model_name": "4x-UltraSharp.pth"}},
         "5": {"class_type": "CLIPVisionLoader", "inputs": {"clip_name": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"}},
@@ -90,7 +148,7 @@ def main():
             "image": ["7", 0],
             "clip_vision": ["5", 0],
             "insightface": ["9", 0],
-            "weight": IPADAPTER_WEIGHT,
+            "weight": 0.7,
             "weight_faceidv2": 1,
             "weight_type": "linear",
             "combine_embeds": "concat",
@@ -100,7 +158,7 @@ def main():
         }},
         "10": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["3", 1], "text": "placeholder"}},
         "11": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["3", 1], "text": NEGATIVE}},
-        "12": {"class_type": "EmptyLatentImage", "inputs": {"width": WIDTH, "height": HEIGHT, "batch_size": 1}},
+        "12": {"class_type": "EmptyLatentImage", "inputs": {"width": 864, "height": 1152, "batch_size": 1}},
         "13": {"class_type": "KSampler", "inputs": {
             "model": ["8", 0],
             "positive": ["10", 0],
@@ -108,11 +166,11 @@ def main():
             "latent_image": ["12", 0],
             "seed": 0,
             "control_after_generate": "increment",
-            "steps": STEPS,
-            "cfg": CFG,
+            "steps": 49,
+            "cfg": 3,
             "sampler_name": "dpmpp_2m_sde",
             "scheduler": "karras",
-            "denoise": DENOISE
+            "denoise": 0.65
         }},
         "14": {"class_type": "VAEDecode", "inputs": {"samples": ["13", 0], "vae": ["2", 0]}},
         "15": {"class_type": "ImageUpscaleWithModel", "inputs": {"upscale_model": ["4", 0], "image": ["14", 0]}},
@@ -120,20 +178,24 @@ def main():
     }
 
     print("═══════════════════════════════════════════════════════════")
-    print(f"  IP-ADAPTER BULK GENERATOR")
-    print(f"  {len(PROMPTS)} prompts with face consistency")
+    print(f"  IP-ADAPTER BULK GENERATOR v2")
+    print(f"  {NUM_IMAGES} randomized images")
     print(f"  Make sure reference_face.png is in ComfyUI/input/")
     print("═══════════════════════════════════════════════════════════")
 
     queued = 0
-    seed = random.randint(0, 2**32 - 1)
+    base_seed = random.randint(0, 2**32 - 1)
 
-    for i, prompt in enumerate(PROMPTS):
-        full_prompt = prompt + QUALITY
-        print(f"\n[{i+1}/{len(PROMPTS)}] {prompt[:55]}...")
+    for i in range(NUM_IMAGES):
+        prompt = build_prompt()
+        cfg = random.choice([3, 4])
 
-        workflow["10"]["inputs"]["text"] = full_prompt
-        workflow["13"]["inputs"]["seed"] = seed + i
+        print(f"\n[{i+1}/{NUM_IMAGES}] CFG={cfg}")
+        print(f"    {prompt[:70]}...")
+
+        workflow["10"]["inputs"]["text"] = prompt
+        workflow["13"]["inputs"]["seed"] = base_seed + i
+        workflow["13"]["inputs"]["cfg"] = cfg
 
         prompt_id = queue_prompt(workflow)
         if prompt_id:
