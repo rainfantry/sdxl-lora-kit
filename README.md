@@ -464,22 +464,101 @@ To train a NEW person's LoRA (say `xyz_man`):
 
 ---
 
+## Phase 5 — Bulk Generation (Instagram Content Farm)
+
+After training your LoRA, use this to mass-produce consistent content.
+
+### 5.1 Setup (one-time)
+
+Spin up a RunPod with ComfyUI template, then:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/rainfantry/sdxl-lora-kit/master/runpod_scripts/full_insta_setup.sh | bash
+```
+
+This installs:
+- Juggernaut XL v9, Lustify v2
+- IP-Adapter FaceID for face consistency
+- 4x UltraSharp upscaler
+- Bulk generation scripts
+
+### 5.2 Upload reference face + LoRA
+
+```bash
+# Copy your best face shot as reference
+cp /path/to/your/best_face.jpg /workspace/runpod-slim/ComfyUI/input/reference_face.png
+
+# Upload your LoRA to:
+# /workspace/runpod-slim/ComfyUI/models/loras/sks_nova_lora_v1.safetensors
+```
+
+### 5.3 Run bulk generator
+
+```bash
+python /workspace/bulk_ipadapter.py
+```
+
+Generates 50 randomized images with:
+- Random clothing colors, poses, indoor locations
+- CFG 3-4 (avoids waxy AI look)
+- IP-Adapter face consistency from reference
+- 4x upscale
+
+Output: `/workspace/runpod-slim/ComfyUI/output/nova_ipadapter/`
+
+### 5.4 Tuned settings (IP-Adapter workflow)
+
+| Setting | Value | Why |
+|---------|-------|-----|
+| Checkpoint | Juggernaut XL v9 | Best realism |
+| CFG | 3-4 | Low = natural skin, no plastic |
+| Steps | 49 | Quality sweet spot |
+| Denoise | 0.65 | Balanced |
+| IP-Adapter weight | 0.7 | Face guidance without override |
+| LoRA strength | 0.75 | Identity anchor |
+
+---
+
 ## Quick Reference — Download from RunPod
 
-**Zip output folder (on pod):**
+**Note:** RunPod does NOT support SCP/SFTP. Use one of these methods:
+
+### Method 1: VPS Relay (recommended for large files)
+
+**On pod — send to your VPS:**
 ```bash
-cd /workspace/runpod-slim/ComfyUI/output && zip -r /workspace/OUTPUT_FOLDER.zip OUTPUT_FOLDER
+cd /workspace/runpod-slim/ComfyUI/output && zip -r /workspace/nova_ipadapter.zip nova_ipadapter
+scp /workspace/nova_ipadapter.zip root@YOUR_VPS_IP:/root/
 ```
 
-**Download via SCP (on Windows PowerShell):**
+**On Windows — pull from VPS:**
 ```powershell
-scp -i ~/.ssh/YOUR_KEY USER@ssh.runpod.io:/workspace/OUTPUT_FOLDER.zip C:\Users\gwu07\Downloads\
+scp root@YOUR_VPS_IP:/root/nova_ipadapter.zip C:\Users\gwu07\Downloads\
 ```
 
-Replace:
-- `OUTPUT_FOLDER` → folder name (e.g., `nova_ipadapter`)
-- `YOUR_KEY` → your SSH key file (e.g., `id_ed25519`)
-- `USER@ssh.runpod.io` → from RunPod SSH command (e.g., `7oewafd7440zjm-64412897@ssh.runpod.io`)
+### Method 2: transfer.sh (for files <5GB)
+
+**On pod:**
+```bash
+cd /workspace/runpod-slim/ComfyUI/output && zip -r /workspace/nova_ipadapter.zip nova_ipadapter
+curl --upload-file /workspace/nova_ipadapter.zip https://transfer.sh/nova_ipadapter.zip
+```
+
+Copy the URL it prints, download in browser. Links expire in 14 days.
+
+### Method 3: Split + transfer.sh (for large files)
+
+**On pod:**
+```bash
+cd /workspace && split -b 200M nova_ipadapter.zip nova_part_
+for f in nova_part_*; do curl --upload-file "$f" "https://transfer.sh/$f"; echo ""; done
+```
+
+**On Windows (recombine):**
+```powershell
+cd C:\Users\gwu07\Downloads
+Get-Content nova_part_* -AsByteStream | Set-Content nova_ipadapter.zip -AsByteStream
+```
 
 ---
 
