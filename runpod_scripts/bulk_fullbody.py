@@ -11,7 +11,7 @@ import time
 
 COMFY_URL = "http://127.0.0.1:18188"
 
-TRIGGER = "sks_nova, shy asian woman"
+TRIGGER = "sks_nova, shy woman"
 QUALITY = "full body shot, ultra realistic skin texture, 8k uhd, dslr, high quality, professional photography"
 
 NEGATIVE = "close up, face only, portrait crop, ugly, deformed, noisy, blurry, distorted, bad anatomy, bad proportions, duplicate, cropped, lowres, jpeg artifacts, watermark, text, logo, cartoon, 3d render, anime, drawing, cgi, doll, plastic skin"

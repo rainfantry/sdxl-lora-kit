@@ -12,7 +12,7 @@ import time
 
 COMFY_URL = "http://127.0.0.1:18188"
 
-TRIGGER = "sks_nova, shy asian woman"
+TRIGGER = "sks_nova, shy woman"
 QUALITY = "ultra realistic, natural skin texture, candid photo, iphone quality, 8k"
 NEGATIVE = "gothic, corset, alternative, punk, goth makeup, dark makeup, excessive makeup, airbrushed, plastic skin, cartoon, drawing, painting, cgi, blurry, watermark, text"
 

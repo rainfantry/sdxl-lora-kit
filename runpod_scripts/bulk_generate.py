@@ -23,7 +23,7 @@ COMFY_URL = "http://127.0.0.1:18188"
 # ═══════════════════════════════════════════════════════════════════
 
 # Base trigger (always included)
-TRIGGER = "sks_nova, shy asian woman"
+TRIGGER = "sks_nova, shy woman"
 
 # Quality suffix (always included)
 QUALITY = "matte skin, natural skin texture, subsurface scattering, visible pores, 8k uhd, dslr, soft lighting, high quality, instagram photo, iphone quality"

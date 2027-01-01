@@ -14,7 +14,7 @@ import time
 
 COMFY_URL = "http://127.0.0.1:18188"
 
-TRIGGER = "sks_woman, beautiful asian woman"
+TRIGGER = "sks_woman, beautiful woman"
 QUALITY = "ultra realistic, natural skin texture, visible pores, film grain, candid photo, professional photography, 8k uhd, soft natural lighting"
 NEGATIVE = "gothic, corset, alternative, punk, goth, dark makeup, excessive makeup, heavy makeup, airbrushed, plastic skin, smooth skin, cartoon, drawing, painting, cgi, blurry, watermark, text, logo, oversaturated, overexposed"
 
