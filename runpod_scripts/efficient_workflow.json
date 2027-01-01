@@ -1,0 +1,64 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {"ckpt_name": "pornmaster.safetensors"}
+  },
+  "2": {
+    "class_type": "VAELoader",
+    "inputs": {"vae_name": "sdxl_vae.safetensors"}
+  },
+  "3": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": ["1", 0],
+      "clip": ["1", 1],
+      "lora_name": "sks_nova_lora_v1.safetensors",
+      "strength_model": 0.75,
+      "strength_clip": 0.75
+    }
+  },
+  "4": {
+    "class_type": "UpscaleModelLoader",
+    "inputs": {"model_name": "4x-UltraSharp.pth"}
+  },
+  "5": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {"clip": ["3", 1], "text": "airbrushed, plastic skin, smooth skin, cartoon, drawing, painting, cgi, blurry, watermark, text, logo, oversaturated, overexposed"}
+  },
+  "10": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {"clip": ["3", 1], "text": "sks_nova, woman, white cutout crop top, white ruched mini skirt, platform heels, belly button piercing, full body mirror selfie, standing pose, bedroom with plants, arched mirror, natural lighting, long black hair straight, gold necklace, phone in hand, ultra realistic, natural skin texture, visible pores, film grain, candid photo, 8k uhd"}
+  },
+  "11": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {"width": 864, "height": 1152, "batch_size": 4}
+  },
+  "12": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["3", 0],
+      "positive": ["10", 0],
+      "negative": ["5", 0],
+      "latent_image": ["11", 0],
+      "seed": 0,
+      "control_after_generate": "randomize",
+      "steps": 50,
+      "cfg": 7,
+      "sampler_name": "dpmpp_2m_sde",
+      "scheduler": "karras",
+      "denoise": 1
+    }
+  },
+  "13": {
+    "class_type": "VAEDecode",
+    "inputs": {"samples": ["12", 0], "vae": ["2", 0]}
+  },
+  "14": {
+    "class_type": "ImageUpscaleWithModel",
+    "inputs": {"upscale_model": ["4", 0], "image": ["13", 0]}
+  },
+  "15": {
+    "class_type": "SaveImage",
+    "inputs": {"images": ["14", 0], "filename_prefix": "nova_quality/img"}
+  }
+}
