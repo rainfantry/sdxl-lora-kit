@@ -1,0 +1,127 @@
+#!/bin/bash
+# ═══════════════════════════════════════════════════════════════════
+# FULL INSTAGRAM CONTENT FARM SETUP
+# One command: installs everything, downloads models, ready to bulk gen
+# GPU: RTX 3090/4090 (24GB)
+# ═══════════════════════════════════════════════════════════════════
+#
+# USAGE:
+#   curl -fsSL https://raw.githubusercontent.com/rainfantry/sdxl-lora-kit/master/runpod_scripts/full_insta_setup.sh | bash
+#
+# AFTER SETUP:
+#   python /workspace/bulk_generate.py
+#   python /workspace/bulk_generate.py
+#   python /workspace/bulk_generate.py
+#   # Walk away, come back to 240+ images
+#
+# ═══════════════════════════════════════════════════════════════════
+
+set -e
+cd /workspace
+
+echo ""
+echo "═══════════════════════════════════════════════════════════════"
+echo "  INSTAGRAM CONTENT FARM - FULL SETUP"
+echo "═══════════════════════════════════════════════════════════════"
+echo ""
+
+# ─────────────────────────────────────────────────────────────────
+# 1. COMFYUI
+# ─────────────────────────────────────────────────────────────────
+if [ ! -d "ComfyUI" ]; then
+    echo "[1/7] Installing ComfyUI..."
+    git clone https://github.com/comfyanonymous/ComfyUI.git
+    cd ComfyUI
+    pip install -q -r requirements.txt
+    cd ..
+else
+    echo "[1/7] ComfyUI already installed"
+fi
+
+COMFY="/workspace/ComfyUI"
+
+# ─────────────────────────────────────────────────────────────────
+# 2. CHECKPOINT - Juggernaut XL v9 (most realistic)
+# ─────────────────────────────────────────────────────────────────
+if [ ! -f "$COMFY/models/checkpoints/juggernautXL_v9.safetensors" ]; then
+    echo "[2/7] Downloading Juggernaut XL v9 (~6.5GB)..."
+    wget -q --show-progress -O "$COMFY/models/checkpoints/juggernautXL_v9.safetensors" \
+        "https://huggingface.co/RunDiffusion/Juggernaut-XL-v9/resolve/main/Juggernaut-XL_v9_RunDiffusionPhoto_v2.safetensors"
+else
+    echo "[2/7] Juggernaut XL already downloaded"
+fi
+
+# ─────────────────────────────────────────────────────────────────
+# 3. VAE - SDXL VAE for better colors
+# ─────────────────────────────────────────────────────────────────
+if [ ! -f "$COMFY/models/vae/sdxl_vae.safetensors" ]; then
+    echo "[3/7] Downloading SDXL VAE..."
+    wget -q --show-progress -O "$COMFY/models/vae/sdxl_vae.safetensors" \
+        "https://huggingface.co/stabilityai/sdxl-vae/resolve/main/sdxl_vae.safetensors"
+else
+    echo "[3/7] SDXL VAE already downloaded"
+fi
+
+# ─────────────────────────────────────────────────────────────────
+# 4. UPSCALER - 4x UltraSharp
+# ─────────────────────────────────────────────────────────────────
+if [ ! -f "$COMFY/models/upscale_models/4x-UltraSharp.pth" ]; then
+    echo "[4/7] Downloading 4x UltraSharp upscaler..."
+    wget -q --show-progress -O "$COMFY/models/upscale_models/4x-UltraSharp.pth" \
+        "https://huggingface.co/Kim2091/UltraSharp/resolve/main/4x-UltraSharp.pth"
+else
+    echo "[4/7] Upscaler already downloaded"
+fi
+
+# ─────────────────────────────────────────────────────────────────
+# 5. NOVA LORA - Download from HuggingFace (private)
+# ─────────────────────────────────────────────────────────────────
+if [ ! -f "$COMFY/models/loras/sks_nova_lora_v1.safetensors" ]; then
+    echo "[5/7] Downloading Nova LoRA from HuggingFace..."
+    pip install -q huggingface_hub
+    python -c "
+from huggingface_hub import hf_hub_download
+hf_hub_download('rainfantry/nova-lora', 'sks_nova_lora_v1.safetensors',
+                local_dir='$COMFY/models/loras/')
+" 2>/dev/null || echo "    NOTE: Login required. Run: python -c \"from huggingface_hub import login; login()\""
+else
+    echo "[5/7] Nova LoRA already downloaded"
+fi
+
+# ─────────────────────────────────────────────────────────────────
+# 6. BULK GENERATOR SCRIPTS
+# ─────────────────────────────────────────────────────────────────
+echo "[6/7] Downloading bulk generation scripts..."
+wget -q -O /workspace/bulk_generate.py \
+    "https://raw.githubusercontent.com/rainfantry/sdxl-lora-kit/master/runpod_scripts/bulk_generate.py"
+wget -q -O /workspace/bulk_insta_workflow.json \
+    "https://raw.githubusercontent.com/rainfantry/sdxl-lora-kit/master/runpod_scripts/bulk_insta_workflow.json"
+
+# ─────────────────────────────────────────────────────────────────
+# 7. START COMFYUI
+# ─────────────────────────────────────────────────────────────────
+echo "[7/7] Starting ComfyUI..."
+cd $COMFY
+nohup python main.py --listen 0.0.0.0 --port 8188 > /workspace/comfyui.log 2>&1 &
+sleep 5
+
+echo ""
+echo "═══════════════════════════════════════════════════════════════"
+echo "  SETUP COMPLETE!"
+echo "═══════════════════════════════════════════════════════════════"
+echo ""
+echo "  ComfyUI running at: http://0.0.0.0:8188"
+echo ""
+echo "  TO BULK GENERATE (fire and forget):"
+echo "    python /workspace/bulk_generate.py   # 80 images"
+echo "    python /workspace/bulk_generate.py   # +80 more"
+echo "    python /workspace/bulk_generate.py   # +80 more"
+echo ""
+echo "  OUTPUT: $COMFY/output/nova_insta/"
+echo ""
+echo "  TO DOWNLOAD LATER:"
+echo "    cd $COMFY/output/nova_insta/"
+echo "    zip -r /workspace/nova_batch.zip ."
+echo "    # Then download via FileBrowser (port 8080)"
+echo ""
+echo "═══════════════════════════════════════════════════════════════"

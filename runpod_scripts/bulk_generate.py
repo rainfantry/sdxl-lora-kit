@@ -122,15 +122,8 @@ def build_prompt():
     return ", ".join(parts)
 
 
-def queue_prompt(workflow, prompt_text):
+def queue_prompt(workflow):
     """Queue a workflow to ComfyUI"""
-    # Update prompt in workflow
-    workflow["5"]["widgets_values"][0] = prompt_text
-    workflow["5"]["inputs"] = {"clip": ["3", 1]}  # Ensure connection
-
-    # Randomize seed
-    workflow["8"]["widgets_values"][0] = random.randint(0, 2**32 - 1)
-
     data = json.dumps({"prompt": workflow}).encode("utf-8")
     req = urllib.request.Request(
         f"{COMFY_URL}/prompt",
@@ -225,7 +218,7 @@ def main():
         api_workflow["5"]["inputs"]["text"] = prompt
         api_workflow["8"]["inputs"]["seed"] = random.randint(0, 2**32 - 1)
 
-        prompt_id = queue_prompt(api_workflow, prompt)
+        prompt_id = queue_prompt(api_workflow)
         if prompt_id:
             print(f"    Queued: {prompt_id}")
             queued += 1
