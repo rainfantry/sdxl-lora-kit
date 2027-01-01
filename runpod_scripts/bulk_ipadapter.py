@@ -39,15 +39,6 @@ PROMPTS = [
     "sks_nova, woman, black fitted dress, outdoor field, mountains in background, holding wine glass, hand touching hair, full body, golden hour lighting, elegant pose",
     "sks_nova, woman, pink wrap mini dress, long sleeves, outdoor by pool, full body, gold chunky necklace, strappy heels, hands touching hair, sunny day",
 
-    # Extra variety
-    "sks_nova, woman, white bodycon dress, full body mirror selfie, minimalist bedroom, afternoon sun, long black hair, simple gold jewelry",
-    "sks_nova, woman, cropped sweater, high waisted jeans, sitting on couch, cozy vibes, natural lighting, casual pose, looking at phone",
-    "sks_nova, woman, sports bra, yoga pants, gym selfie, mirror, athletic, ponytail, natural no makeup look",
-    "sks_nova, woman, silk pajama set, morning light, bedroom, sitting on bed, coffee cup, lazy morning vibes",
-    "sks_nova, woman, bikini top, denim shorts, rooftop, city background, sunset, summer vibes, candid",
-    "sks_nova, woman, oversized band tee, bedroom mirror selfie, messy hair, lazy day vibes",
-    "sks_nova, woman, tennis skirt, fitted polo, sporty aesthetic, outdoor, sunny day, ponytail",
-    "sks_nova, woman, floral sundress, cafe outdoor seating, golden hour, iced coffee, candid street style",
 ]
 
 QUALITY = ", ultra realistic, natural skin texture, visible pores, film grain, soft natural lighting, window light"
