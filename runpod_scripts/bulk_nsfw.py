@@ -22,7 +22,7 @@ COMFY_URL = "http://127.0.0.1:18188"
 # ═══════════════════════════════════════════════════════════════════
 
 TRIGGER = "sks_nova, shy asian woman"
-QUALITY = "ultra realistic skin texture, visible pores, 8k uhd, dslr, soft lighting, high quality, professional photography"
+QUALITY = "matte skin, natural skin texture, subsurface scattering, visible pores, 8k uhd, dslr, soft lighting, high quality, professional photography"
 
 NEGATIVE = "ugly, deformed, noisy, blurry, distorted, disfigured, bad anatomy, bad proportions, duplicate, cropped, lowres, jpeg artifacts, watermark, text, logo, cartoon, 3d render, anime, drawing, painting, illustration, cgi, doll, plastic skin"
 

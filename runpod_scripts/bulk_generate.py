@@ -26,7 +26,7 @@ COMFY_URL = "http://127.0.0.1:18188"
 TRIGGER = "sks_nova, shy asian woman"
 
 # Quality suffix (always included)
-QUALITY = "ultra realistic skin texture, visible pores, 8k uhd, dslr, soft lighting, high quality, instagram photo, iphone quality"
+QUALITY = "matte skin, natural skin texture, subsurface scattering, visible pores, 8k uhd, dslr, soft lighting, high quality, instagram photo, iphone quality"
 
 # Negative prompt
 NEGATIVE = "ugly, deformed, noisy, blurry, distorted, disfigured, bad anatomy, bad proportions, duplicate, cropped, lowres, jpeg artifacts, watermark, text, logo, cartoon, 3d render, anime, drawing, painting, illustration, cgi, doll, plastic skin, oversaturated, overexposed, phone in hand, holding phone"
