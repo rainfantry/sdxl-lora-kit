@@ -69,9 +69,11 @@ if [ ! -d "$COMFY/custom_nodes/ComfyUI_IPAdapter_plus" ]; then
     echo "[4/14] Installing IP-Adapter Plus..."
     cd $COMFY/custom_nodes
     git clone https://github.com/cubiq/ComfyUI_IPAdapter_plus.git
+    pip install -q insightface onnxruntime-gpu
     cd /workspace
 else
     echo "[4/14] IP-Adapter Plus already installed"
+    pip install -q insightface onnxruntime-gpu
 fi
 
 # ─────────────────────────────────────────────────────────────────
