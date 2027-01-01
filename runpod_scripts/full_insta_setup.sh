@@ -41,14 +41,24 @@ fi
 COMFY="/workspace/ComfyUI"
 
 # ─────────────────────────────────────────────────────────────────
-# 2. CHECKPOINT - Juggernaut XL v9 (most realistic)
+# 2. CHECKPOINTS
 # ─────────────────────────────────────────────────────────────────
+# Juggernaut XL v9 (realistic SFW/light NSFW)
 if [ ! -f "$COMFY/models/checkpoints/juggernautXL_v9.safetensors" ]; then
-    echo "[2/7] Downloading Juggernaut XL v9 (~6.5GB)..."
+    echo "[2/9] Downloading Juggernaut XL v9 (~6.5GB)..."
     wget -q --show-progress -O "$COMFY/models/checkpoints/juggernautXL_v9.safetensors" \
         "https://huggingface.co/RunDiffusion/Juggernaut-XL-v9/resolve/main/Juggernaut-XL_v9_RunDiffusionPhoto_v2.safetensors"
 else
-    echo "[2/7] Juggernaut XL already downloaded"
+    echo "[2/9] Juggernaut XL already downloaded"
+fi
+
+# Lustify v2 (NSFW-trained)
+if [ ! -f "$COMFY/models/checkpoints/lustify_v2.safetensors" ]; then
+    echo "[3/9] Downloading Lustify v2 NSFW (~7GB)..."
+    wget -q --show-progress -O "$COMFY/models/checkpoints/lustify_v2.safetensors" \
+        "https://huggingface.co/TheImposterImposters/LUSTIFY-v2.0/resolve/main/lustifySDXLNSFWSFW_v20.safetensors"
+else
+    echo "[3/9] Lustify already downloaded"
 fi
 
 # ─────────────────────────────────────────────────────────────────
