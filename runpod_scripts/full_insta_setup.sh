@@ -17,6 +17,9 @@
 set -e
 cd /workspace
 
+# Install essentials first
+apt-get update -qq && apt-get install -y -qq unzip zip > /dev/null 2>&1 || true
+
 echo ""
 echo "═══════════════════════════════════════════════════════════════"
 echo "  INSTAGRAM CONTENT FARM - FULL SETUP v3 (+ IP-Adapter)"
@@ -201,8 +204,6 @@ REPO="https://raw.githubusercontent.com/rainfantry/sdxl-lora-kit/master/runpod_s
 wget -q -O /workspace/bulk_curated.py "$REPO/bulk_curated.py"
 wget -q -O /workspace/bulk_ipadapter.py "$REPO/bulk_ipadapter.py"
 
-# Install zip
-apt-get update -qq && apt-get install -y -qq zip > /dev/null 2>&1 || true
 
 # ─────────────────────────────────────────────────────────────────
 # DONE
