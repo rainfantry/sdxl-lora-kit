@@ -74,24 +74,38 @@ else
 fi
 
 # ─────────────────────────────────────────────────────────────────
-# 5. NOVA LORA - Download from HuggingFace (private)
+# 5. LORAS - Download from HuggingFace
 # ─────────────────────────────────────────────────────────────────
+pip install -q huggingface_hub
+
+# Nova LoRA
 if [ ! -f "$COMFY/models/loras/sks_nova_lora_v1.safetensors" ]; then
-    echo "[5/7] Downloading Nova LoRA from HuggingFace..."
-    pip install -q huggingface_hub
+    echo "[5/8] Downloading Nova LoRA..."
     python -c "
 from huggingface_hub import hf_hub_download
 hf_hub_download('rainfantry/nova-lora', 'sks_nova_lora_v1.safetensors',
                 local_dir='$COMFY/models/loras/')
 " 2>/dev/null || echo "    NOTE: Login required. Run: python -c \"from huggingface_hub import login; login()\""
 else
-    echo "[5/7] Nova LoRA already downloaded"
+    echo "[5/8] Nova LoRA already downloaded"
+fi
+
+# Woman LoRA v3
+if [ ! -f "$COMFY/models/loras/sks_woman_lora_v3.safetensors" ]; then
+    echo "[6/8] Downloading Woman LoRA v3..."
+    python -c "
+from huggingface_hub import hf_hub_download
+hf_hub_download('rainfantry/sdx_vere', 'sks_woman_lora_v3.safetensors',
+                local_dir='$COMFY/models/loras/')
+" 2>/dev/null || echo "    NOTE: Login required. Run: python -c \"from huggingface_hub import login; login()\""
+else
+    echo "[6/8] Woman LoRA already downloaded"
 fi
 
 # ─────────────────────────────────────────────────────────────────
-# 6. BULK GENERATOR SCRIPTS
+# 7. BULK GENERATOR SCRIPTS
 # ─────────────────────────────────────────────────────────────────
-echo "[6/7] Downloading bulk generation scripts..."
+echo "[7/8] Downloading bulk generation scripts..."
 REPO="https://raw.githubusercontent.com/rainfantry/sdxl-lora-kit/master/runpod_scripts"
 wget -q -O /workspace/bulk_generate.py "$REPO/bulk_generate.py"
 wget -q -O /workspace/bulk_nsfw.py "$REPO/bulk_nsfw.py"
@@ -100,9 +114,9 @@ wget -q -O /workspace/bulk_nsfw_woman.py "$REPO/bulk_nsfw_woman.py"
 wget -q -O /workspace/bulk_insta_workflow.json "$REPO/bulk_insta_workflow.json"
 
 # ─────────────────────────────────────────────────────────────────
-# 7. START COMFYUI
+# 8. START COMFYUI
 # ─────────────────────────────────────────────────────────────────
-echo "[7/7] Starting ComfyUI..."
+echo "[8/8] Starting ComfyUI..."
 cd $COMFY
 nohup python main.py --listen 0.0.0.0 --port 18188 > /workspace/comfyui.log 2>&1 &
 sleep 5
