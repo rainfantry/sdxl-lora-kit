@@ -1,0 +1,144 @@
+{
+  "last_node_id": 20,
+  "last_link_id": 25,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "CheckpointLoaderSimple",
+      "pos": [50, 50],
+      "size": [300, 100],
+      "outputs": [
+        {"name": "MODEL", "type": "MODEL", "links": [1]},
+        {"name": "CLIP", "type": "CLIP", "links": [2]},
+        {"name": "VAE", "type": "VAE", "links": null}
+      ],
+      "widgets_values": ["juggernautXL_v9.safetensors"]
+    },
+    {
+      "id": 2,
+      "type": "VAELoader",
+      "pos": [50, 180],
+      "outputs": [{"name": "VAE", "type": "VAE", "links": [10]}],
+      "widgets_values": ["sdxl_vae.safetensors"]
+    },
+    {
+      "id": 3,
+      "type": "LoraLoader",
+      "pos": [400, 50],
+      "inputs": [
+        {"name": "model", "type": "MODEL", "link": 1},
+        {"name": "clip", "type": "CLIP", "link": 2}
+      ],
+      "outputs": [
+        {"name": "MODEL", "type": "MODEL", "links": [5]},
+        {"name": "CLIP", "type": "CLIP", "links": [6, 7]}
+      ],
+      "widgets_values": ["sks_nova_lora_v1.safetensors", 0.85, 0.85],
+      "title": "Nova LoRA"
+    },
+    {
+      "id": 5,
+      "type": "CLIPTextEncode",
+      "pos": [750, 50],
+      "size": [450, 180],
+      "inputs": [{"name": "clip", "type": "CLIP", "link": 6}],
+      "outputs": [{"name": "CONDITIONING", "type": "CONDITIONING", "links": [8]}],
+      "widgets_values": ["sks_nova, shy asian woman, mirror selfie, bedroom, soft natural window light, crop top, mini skirt, subtle smile, looking at mirror, belly button piercing, long black hair, iphone mirror selfie aesthetic, instagram photo, ultra realistic skin texture, pores, 8k uhd, dslr, soft lighting, high quality"],
+      "title": "Positive"
+    },
+    {
+      "id": 6,
+      "type": "CLIPTextEncode",
+      "pos": [750, 280],
+      "size": [450, 120],
+      "inputs": [{"name": "clip", "type": "CLIP", "link": 7}],
+      "outputs": [{"name": "CONDITIONING", "type": "CONDITIONING", "links": [9]}],
+      "widgets_values": ["ugly, deformed, noisy, blurry, distorted, disfigured, bad anatomy, bad proportions, duplicate, cropped, lowres, jpeg artifacts, watermark, text, logo, cartoon, 3d render, anime, drawing, painting, illustration, cgi, doll, plastic skin, oversaturated, overexposed"],
+      "title": "Negative"
+    },
+    {
+      "id": 7,
+      "type": "EmptyLatentImage",
+      "pos": [750, 450],
+      "outputs": [{"name": "LATENT", "type": "LATENT", "links": [11]}],
+      "widgets_values": [864, 1152, 4],
+      "_comment": "4:5.3 aspect close to Instagram 4:5, batch of 4"
+    },
+    {
+      "id": 8,
+      "type": "KSampler",
+      "pos": [1250, 50],
+      "size": [300, 500],
+      "inputs": [
+        {"name": "model", "type": "MODEL", "link": 5},
+        {"name": "positive", "type": "CONDITIONING", "link": 8},
+        {"name": "negative", "type": "CONDITIONING", "link": 9},
+        {"name": "latent_image", "type": "LATENT", "link": 11}
+      ],
+      "outputs": [{"name": "LATENT", "type": "LATENT", "links": [12]}],
+      "widgets_values": [0, "randomize", 35, 7.5, "dpmpp_2m_sde", "karras", 1]
+    },
+    {
+      "id": 9,
+      "type": "VAEDecode",
+      "pos": [1600, 50],
+      "inputs": [
+        {"name": "samples", "type": "LATENT", "link": 12},
+        {"name": "vae", "type": "VAE", "link": 10}
+      ],
+      "outputs": [{"name": "IMAGE", "type": "IMAGE", "links": [13]}]
+    },
+    {
+      "id": 10,
+      "type": "UpscaleModelLoader",
+      "pos": [1600, 150],
+      "outputs": [{"name": "UPSCALE_MODEL", "type": "UPSCALE_MODEL", "links": [14]}],
+      "widgets_values": ["4x-UltraSharp.pth"]
+    },
+    {
+      "id": 11,
+      "type": "ImageUpscaleWithModel",
+      "pos": [1900, 50],
+      "inputs": [
+        {"name": "upscale_model", "type": "UPSCALE_MODEL", "link": 14},
+        {"name": "image", "type": "IMAGE", "link": 13}
+      ],
+      "outputs": [{"name": "IMAGE", "type": "IMAGE", "links": [15]}]
+    },
+    {
+      "id": 12,
+      "type": "ImageScaleBy",
+      "pos": [1900, 150],
+      "inputs": [{"name": "image", "type": "IMAGE", "link": 15}],
+      "outputs": [{"name": "IMAGE", "type": "IMAGE", "links": [16]}],
+      "widgets_values": ["lanczos", 0.375],
+      "_comment": "864*4*0.375 = 1296px wide, perfect for Instagram"
+    },
+    {
+      "id": 13,
+      "type": "SaveImage",
+      "pos": [2200, 50],
+      "inputs": [{"name": "images", "type": "IMAGE", "link": 16}],
+      "widgets_values": ["nova_insta/batch"]
+    }
+  ],
+  "links": [
+    [1, 1, 0, 3, 0, "MODEL"],
+    [2, 1, 1, 3, 1, "CLIP"],
+    [5, 3, 0, 8, 0, "MODEL"],
+    [6, 3, 1, 5, 0, "CLIP"],
+    [7, 3, 1, 6, 0, "CLIP"],
+    [8, 5, 0, 8, 1, "CONDITIONING"],
+    [9, 6, 0, 8, 2, "CONDITIONING"],
+    [10, 2, 0, 9, 1, "VAE"],
+    [11, 7, 0, 8, 3, "LATENT"],
+    [12, 8, 0, 9, 0, "LATENT"],
+    [13, 9, 0, 11, 1, "IMAGE"],
+    [14, 10, 0, 11, 0, "UPSCALE_MODEL"],
+    [15, 11, 0, 12, 0, "IMAGE"],
+    [16, 12, 0, 13, 0, "IMAGE"]
+  ],
+  "config": {},
+  "extra": {},
+  "version": 0.4
+}
