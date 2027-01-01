@@ -15,7 +15,8 @@ import urllib.request
 import random
 import time
 
-COMFY_URL = "http://127.0.0.1:8188"
+# Change port if your ComfyUI runs elsewhere (RunPod template often uses 18188)
+COMFY_URL = "http://127.0.0.1:18188"
 
 # ═══════════════════════════════════════════════════════════════════
 # PROMPT TEMPLATES - Shy Asian Girl Instagram Aesthetic

@@ -102,7 +102,7 @@ wget -q -O /workspace/bulk_insta_workflow.json \
 # ─────────────────────────────────────────────────────────────────
 echo "[7/7] Starting ComfyUI..."
 cd $COMFY
-nohup python main.py --listen 0.0.0.0 --port 8188 > /workspace/comfyui.log 2>&1 &
+nohup python main.py --listen 0.0.0.0 --port 18188 > /workspace/comfyui.log 2>&1 &
 sleep 5
 
 echo ""
@@ -110,7 +110,7 @@ echo "════════════════════════�
 echo "  SETUP COMPLETE!"
 echo "═══════════════════════════════════════════════════════════════"
 echo ""
-echo "  ComfyUI running at: http://0.0.0.0:8188"
+echo "  ComfyUI running at: http://0.0.0.0:18188"
 echo ""
 echo "  TO BULK GENERATE (fire and forget):"
 echo "    python /workspace/bulk_generate.py   # 80 images"
