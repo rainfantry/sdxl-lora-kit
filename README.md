@@ -464,6 +464,25 @@ To train a NEW person's LoRA (say `xyz_man`):
 
 ---
 
+## Quick Reference — Download from RunPod
+
+**Zip output folder (on pod):**
+```bash
+cd /workspace/runpod-slim/ComfyUI/output && zip -r /workspace/OUTPUT_FOLDER.zip OUTPUT_FOLDER
+```
+
+**Download via SCP (on Windows PowerShell):**
+```powershell
+scp -i ~/.ssh/YOUR_KEY USER@ssh.runpod.io:/workspace/OUTPUT_FOLDER.zip C:\Users\gwu07\Downloads\
+```
+
+Replace:
+- `OUTPUT_FOLDER` → folder name (e.g., `nova_ipadapter`)
+- `YOUR_KEY` → your SSH key file (e.g., `id_ed25519`)
+- `USER@ssh.runpod.io` → from RunPod SSH command (e.g., `7oewafd7440zjm-64412897@ssh.runpod.io`)
+
+---
+
 ## Lessons from one full run (the non-obvious stuff)
 
 1. **bf16 is mandatory for SDXL training. fp16 produces NaN loss within 1 epoch.** This is the single biggest training-killer.
