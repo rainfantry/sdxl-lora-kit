@@ -206,32 +206,11 @@ def main():
         }},
         "22": {"class_type": "VAEDecode", "inputs": {"samples": ["21", 0], "vae": ["2", 0]}},
 
-        # Upscale with model
+        # Upscale with model (4x = 3456x4608, big but crisp)
         "30": {"class_type": "ImageUpscaleWithModel", "inputs": {"upscale_model": ["4", 0], "image": ["22", 0]}},
 
-        # Scale down to reasonable size (1.5x original)
-        "31": {"class_type": "ImageScale", "inputs": {
-            "image": ["30", 0],
-            "upscale_method": "lanczos",
-            "width": int(WIDTH * HIRES_SCALE),
-            "height": int(HEIGHT * HIRES_SCALE),
-            "crop": "disabled"
-        }},
-
-        # Encode to latent for HiRes fix
-        "32": {"class_type": "VAEEncode", "inputs": {"pixels": ["31", 0], "vae": ["2", 0]}},
-
-        # HiRes fix pass
-        "33": {"class_type": "KSampler", "inputs": {
-            "model": ["3", 0], "positive": ["10", 0], "negative": ["11", 0], "latent_image": ["32", 0],
-            "seed": 0, "control_after_generate": "randomize",
-            "steps": 25, "cfg": CFG, "sampler_name": "dpmpp_2m_sde", "scheduler": "karras",
-            "denoise": HIRES_DENOISE
-        }},
-        "34": {"class_type": "VAEDecode", "inputs": {"samples": ["33", 0], "vae": ["2", 0]}},
-
-        # Save final
-        "50": {"class_type": "SaveImage", "inputs": {"images": ["34", 0], "filename_prefix": "woman_quality/img"}}
+        # Save upscaled image
+        "50": {"class_type": "SaveImage", "inputs": {"images": ["30", 0], "filename_prefix": "woman_quality/img"}}
     }
 
     print("═══════════════════════════════════════════════════════════")
