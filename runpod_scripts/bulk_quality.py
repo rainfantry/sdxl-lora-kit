@@ -229,7 +229,6 @@ def main():
         workflow["10"]["inputs"]["text"] = prompt
         seed = random.randint(0, 2**32 - 1)
         workflow["21"]["inputs"]["seed"] = seed
-        workflow["33"]["inputs"]["seed"] = seed
 
         prompt_id = queue_prompt(workflow)
         if prompt_id:
