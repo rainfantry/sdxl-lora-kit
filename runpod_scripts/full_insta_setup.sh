@@ -17,8 +17,6 @@
 set -e
 cd /workspace
 
-# Install essentials first
-apt-get update -qq && apt-get install -y -qq unzip zip > /dev/null 2>&1 || true
 
 echo ""
 echo "═══════════════════════════════════════════════════════════════"
@@ -166,7 +164,7 @@ if [ ! -d "$COMFY/models/insightface/models/antelopev2" ]; then
     echo "[12/14] Downloading InsightFace model..."
     cd "$COMFY/models/insightface/models"
     wget -q --show-progress -O antelopev2.zip "https://huggingface.co/MonsterMMORPG/tools/resolve/main/antelopev2.zip"
-    unzip -q -o antelopev2.zip
+    python -c "import zipfile; zipfile.ZipFile('antelopev2.zip').extractall()"
     rm antelopev2.zip
     cd /workspace
 else
