@@ -154,16 +154,18 @@ fi
 if [ -n "$CIVITAI_TOKEN" ]; then
     echo "[CIVITAI] Token found, downloading additional models..."
 
-    # Example: Asian model from CivitAI
-    # Replace MODEL_VERSION_ID with actual ID from civitai URL
-    # https://civitai.com/models/XXX?modelVersionId=YYY → use YYY
-    # wget -O "$COMFY/models/checkpoints/asian_model.safetensors" \
-    #     "https://civitai.com/api/download/models/MODEL_VERSION_ID?token=$CIVITAI_TOKEN"
-
-    echo "    Add your CivitAI model downloads here"
+    # PornMaster Pro (Asian NSFW checkpoint)
+    if [ ! -f "$COMFY/models/checkpoints/pornmaster.safetensors" ]; then
+        echo "    Downloading PornMaster Pro (~7GB)..."
+        wget -q --show-progress -O "$COMFY/models/checkpoints/pornmaster.safetensors" \
+            "https://civitai.red/api/download/models/2551619?fileId=2440003&token=$CIVITAI_TOKEN"
+    else
+        echo "    PornMaster Pro already downloaded"
+    fi
 else
     echo "[CIVITAI] No token set. To download CivitAI models:"
-    echo "    export CIVITAI_TOKEN='your_key_from_civitai.com/user/account'"
+    echo "    export CIVITAI_TOKEN='your_key'"
+    echo "    Then re-run this script"
 fi
 
 # ─────────────────────────────────────────────────────────────────
