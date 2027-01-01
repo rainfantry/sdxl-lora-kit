@@ -1,0 +1,31 @@
+{
+  "name": "IP-Adapter Face Setup",
+  "description": "Install IP-Adapter for face consistency",
+  "steps": [
+    {
+      "name": "Install IP-Adapter node",
+      "command": "cd /workspace/ComfyUI/custom_nodes && git clone https://github.com/cubiq/ComfyUI_IPAdapter_plus.git"
+    },
+    {
+      "name": "Create ipadapter folder",
+      "command": "mkdir -p /workspace/ComfyUI/models/ipadapter"
+    },
+    {
+      "name": "Download IP-Adapter FaceID SDXL",
+      "command": "wget -O /workspace/ComfyUI/models/ipadapter/ip-adapter-faceid_sdxl.bin https://huggingface.co/h94/IP-Adapter-FaceID/resolve/main/ip-adapter-faceid_sdxl.bin"
+    },
+    {
+      "name": "Create clip_vision folder",
+      "command": "mkdir -p /workspace/ComfyUI/models/clip_vision"
+    },
+    {
+      "name": "Download CLIP Vision model",
+      "command": "wget -O /workspace/ComfyUI/models/clip_vision/CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors https://huggingface.co/h94/IP-Adapter/resolve/main/models/image_encoder/model.safetensors"
+    },
+    {
+      "name": "Restart ComfyUI",
+      "command": "pkill -f 'python main.py'; sleep 2; cd /workspace/ComfyUI && nohup python main.py --listen 0.0.0.0 --port 18188 > /workspace/comfyui.log 2>&1 &"
+    }
+  ],
+  "one_liner": "cd /workspace/ComfyUI/custom_nodes && git clone https://github.com/cubiq/ComfyUI_IPAdapter_plus.git && mkdir -p /workspace/ComfyUI/models/ipadapter /workspace/ComfyUI/models/clip_vision && wget -O /workspace/ComfyUI/models/ipadapter/ip-adapter-faceid_sdxl.bin https://huggingface.co/h94/IP-Adapter-FaceID/resolve/main/ip-adapter-faceid_sdxl.bin && wget -O /workspace/ComfyUI/models/clip_vision/CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors https://huggingface.co/h94/IP-Adapter/resolve/main/models/image_encoder/model.safetensors && pkill -f 'python main.py'; sleep 5; cd /workspace/ComfyUI && nohup python main.py --listen 0.0.0.0 --port 18188 > /workspace/comfyui.log 2>&1 &"
+}
