@@ -92,10 +92,12 @@ fi
 # 6. BULK GENERATOR SCRIPTS
 # ─────────────────────────────────────────────────────────────────
 echo "[6/7] Downloading bulk generation scripts..."
-wget -q -O /workspace/bulk_generate.py \
-    "https://raw.githubusercontent.com/rainfantry/sdxl-lora-kit/master/runpod_scripts/bulk_generate.py"
-wget -q -O /workspace/bulk_insta_workflow.json \
-    "https://raw.githubusercontent.com/rainfantry/sdxl-lora-kit/master/runpod_scripts/bulk_insta_workflow.json"
+REPO="https://raw.githubusercontent.com/rainfantry/sdxl-lora-kit/master/runpod_scripts"
+wget -q -O /workspace/bulk_generate.py "$REPO/bulk_generate.py"
+wget -q -O /workspace/bulk_nsfw.py "$REPO/bulk_nsfw.py"
+wget -q -O /workspace/bulk_generate_woman.py "$REPO/bulk_generate_woman.py"
+wget -q -O /workspace/bulk_nsfw_woman.py "$REPO/bulk_nsfw_woman.py"
+wget -q -O /workspace/bulk_insta_workflow.json "$REPO/bulk_insta_workflow.json"
 
 # ─────────────────────────────────────────────────────────────────
 # 7. START COMFYUI
@@ -112,12 +114,17 @@ echo "════════════════════════�
 echo ""
 echo "  ComfyUI running at: http://0.0.0.0:18188"
 echo ""
-echo "  TO BULK GENERATE (fire and forget):"
-echo "    python /workspace/bulk_generate.py   # 80 images"
-echo "    python /workspace/bulk_generate.py   # +80 more"
-echo "    python /workspace/bulk_generate.py   # +80 more"
+echo "  BULK GENERATORS (fire and forget, 80 images each):"
 echo ""
-echo "  OUTPUT: $COMFY/output/nova_insta/"
+echo "    Nova LoRA (sks_nova):"
+echo "      python /workspace/bulk_generate.py      # SFW Instagram"
+echo "      python /workspace/bulk_nsfw.py          # NSFW"
+echo ""
+echo "    Woman LoRA (sks_woman):"
+echo "      python /workspace/bulk_generate_woman.py  # SFW Instagram"
+echo "      python /workspace/bulk_nsfw_woman.py      # NSFW"
+echo ""
+echo "  OUTPUT: $COMFY/output/nova_insta/ or nova_nsfw/ or woman_*/"
 echo ""
 echo "  TO DOWNLOAD LATER:"
 echo "    cd $COMFY/output/nova_insta/"
