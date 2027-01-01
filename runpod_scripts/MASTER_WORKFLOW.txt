@@ -126,7 +126,8 @@ OUTPUT_VERSION="v1"     # bump on retrains: v1 → v2 → v3
 
 # Install system deps + tmux (mandatory — protects against connection drops)
 apt-get update -qq && apt-get install -y -qq unzip git wget aria2 tmux && \
-pip install -q gdown bitsandbytes && \
+pip install -q gdown bitsandbytes accelerate && \
+accelerate config default && \
 \
 # Clone Kohya_ss (skip if already present)
 if [ ! -d /workspace/kohya_ss ]; then \
@@ -160,7 +161,7 @@ echo "Dataset: ${PHOTO_COUNT} photos, ${CAP_COUNT} captions" && \
 cat > /tmp/run_train.sh << EOF
 #!/bin/bash
 cd /workspace/kohya_ss/sd-scripts
-python sdxl_train_network.py \\
+accelerate launch --num_cpu_threads_per_process=2 sdxl_train_network.py \\
   --pretrained_model_name_or_path="/workspace/models/sd_xl_base_1.0.safetensors" \\
   --train_data_dir="/workspace/training_data" \\
   --output_dir="/workspace/output" \\
@@ -186,6 +187,7 @@ python sdxl_train_network.py \\
   --gradient_checkpointing \\
   --sdpa \\
   --save_every_n_epochs=2 \\
+  --min_snr_gamma=5 \\
   --seed=42
 echo ""
 echo "============================================"
