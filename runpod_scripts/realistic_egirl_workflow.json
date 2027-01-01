@@ -1,0 +1,247 @@
+{
+  "last_node_id": 15,
+  "last_link_id": 20,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "CheckpointLoaderSimple",
+      "pos": [50, 50],
+      "size": [300, 100],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "outputs": [
+        {"name": "MODEL", "type": "MODEL", "links": [1]},
+        {"name": "CLIP", "type": "CLIP", "links": [2]},
+        {"name": "VAE", "type": "VAE", "links": null}
+      ],
+      "properties": {"Node name for S&R": "CheckpointLoaderSimple"},
+      "widgets_values": ["juggernautXL_v9.safetensors"]
+    },
+    {
+      "id": 2,
+      "type": "VAELoader",
+      "pos": [50, 200],
+      "size": [250, 60],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "outputs": [
+        {"name": "VAE", "type": "VAE", "links": [10]}
+      ],
+      "properties": {},
+      "widgets_values": ["sdxl_vae.safetensors"]
+    },
+    {
+      "id": 3,
+      "type": "LoraLoader",
+      "pos": [400, 50],
+      "size": [300, 130],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {"name": "model", "type": "MODEL", "link": 1},
+        {"name": "clip", "type": "CLIP", "link": 2}
+      ],
+      "outputs": [
+        {"name": "MODEL", "type": "MODEL", "links": [3]},
+        {"name": "CLIP", "type": "CLIP", "links": [4]}
+      ],
+      "properties": {"Node name for S&R": "LoraLoader"},
+      "widgets_values": ["sks_nova_lora_v1.safetensors", 0.8, 0.8],
+      "title": "Face LoRA"
+    },
+    {
+      "id": 4,
+      "type": "LoraLoader",
+      "pos": [750, 50],
+      "size": [300, 130],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {"name": "model", "type": "MODEL", "link": 3},
+        {"name": "clip", "type": "CLIP", "link": 4}
+      ],
+      "outputs": [
+        {"name": "MODEL", "type": "MODEL", "links": [5]},
+        {"name": "CLIP", "type": "CLIP", "links": [6, 7]}
+      ],
+      "properties": {"Node name for S&R": "LoraLoader"},
+      "widgets_values": ["add-detail-xl.safetensors", 0.5, 0.5],
+      "title": "Detail LoRA"
+    },
+    {
+      "id": 5,
+      "type": "CLIPTextEncode",
+      "pos": [1100, 50],
+      "size": [400, 150],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {"name": "clip", "type": "CLIP", "link": 6}
+      ],
+      "outputs": [
+        {"name": "CONDITIONING", "type": "CONDITIONING", "links": [8]}
+      ],
+      "properties": {"Node name for S&R": "CLIPTextEncode"},
+      "widgets_values": ["sks_nova, woman, instagram model, soft natural lighting, professional photo, shallow depth of field, looking at camera, slight smile, flawless skin, 8k uhd, dslr"],
+      "title": "Positive Prompt"
+    },
+    {
+      "id": 6,
+      "type": "CLIPTextEncode",
+      "pos": [1100, 250],
+      "size": [400, 150],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {"name": "clip", "type": "CLIP", "link": 7}
+      ],
+      "outputs": [
+        {"name": "CONDITIONING", "type": "CONDITIONING", "links": [9]}
+      ],
+      "properties": {"Node name for S&R": "CLIPTextEncode"},
+      "widgets_values": ["ugly, deformed, noisy, blurry, distorted, disfigured, bad anatomy, bad proportions, duplicate, cropped, lowres, jpeg artifacts, watermark, text, logo"],
+      "title": "Negative Prompt"
+    },
+    {
+      "id": 7,
+      "type": "EmptyLatentImage",
+      "pos": [1100, 450],
+      "size": [250, 110],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "outputs": [
+        {"name": "LATENT", "type": "LATENT", "links": [11]}
+      ],
+      "properties": {},
+      "widgets_values": [832, 1216, 1]
+    },
+    {
+      "id": 8,
+      "type": "KSampler",
+      "pos": [1550, 50],
+      "size": [300, 470],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {"name": "model", "type": "MODEL", "link": 5},
+        {"name": "positive", "type": "CONDITIONING", "link": 8},
+        {"name": "negative", "type": "CONDITIONING", "link": 9},
+        {"name": "latent_image", "type": "LATENT", "link": 11}
+      ],
+      "outputs": [
+        {"name": "LATENT", "type": "LATENT", "links": [12]}
+      ],
+      "properties": {},
+      "widgets_values": [0, "randomize", 30, 7, "dpmpp_2m", "karras", 1]
+    },
+    {
+      "id": 9,
+      "type": "VAEDecode",
+      "pos": [1900, 50],
+      "size": [200, 50],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {"name": "samples", "type": "LATENT", "link": 12},
+        {"name": "vae", "type": "VAE", "link": 10}
+      ],
+      "outputs": [
+        {"name": "IMAGE", "type": "IMAGE", "links": [13]}
+      ],
+      "properties": {}
+    },
+    {
+      "id": 10,
+      "type": "UpscaleModelLoader",
+      "pos": [1900, 150],
+      "size": [250, 60],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "outputs": [
+        {"name": "UPSCALE_MODEL", "type": "UPSCALE_MODEL", "links": [14]}
+      ],
+      "properties": {},
+      "widgets_values": ["4x-UltraSharp.pth"]
+    },
+    {
+      "id": 11,
+      "type": "ImageUpscaleWithModel",
+      "pos": [2200, 50],
+      "size": [250, 50],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {"name": "upscale_model", "type": "UPSCALE_MODEL", "link": 14},
+        {"name": "image", "type": "IMAGE", "link": 13}
+      ],
+      "outputs": [
+        {"name": "IMAGE", "type": "IMAGE", "links": [15]}
+      ],
+      "properties": {}
+    },
+    {
+      "id": 12,
+      "type": "ImageScaleBy",
+      "pos": [2200, 150],
+      "size": [250, 80],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {"name": "image", "type": "IMAGE", "link": 15}
+      ],
+      "outputs": [
+        {"name": "IMAGE", "type": "IMAGE", "links": [16]}
+      ],
+      "properties": {},
+      "widgets_values": ["lanczos", 0.5]
+    },
+    {
+      "id": 13,
+      "type": "SaveImage",
+      "pos": [2500, 50],
+      "size": [300, 300],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {"name": "images", "type": "IMAGE", "link": 16}
+      ],
+      "properties": {},
+      "widgets_values": ["egirl/nova"]
+    }
+  ],
+  "links": [
+    [1, 1, 0, 3, 0, "MODEL"],
+    [2, 1, 1, 3, 1, "CLIP"],
+    [3, 3, 0, 4, 0, "MODEL"],
+    [4, 3, 1, 4, 1, "CLIP"],
+    [5, 4, 0, 8, 0, "MODEL"],
+    [6, 4, 1, 5, 0, "CLIP"],
+    [7, 4, 1, 6, 0, "CLIP"],
+    [8, 5, 0, 8, 1, "CONDITIONING"],
+    [9, 6, 0, 8, 2, "CONDITIONING"],
+    [10, 2, 0, 9, 1, "VAE"],
+    [11, 7, 0, 8, 3, "LATENT"],
+    [12, 8, 0, 9, 0, "LATENT"],
+    [13, 9, 0, 11, 1, "IMAGE"],
+    [14, 10, 0, 11, 0, "UPSCALE_MODEL"],
+    [15, 11, 0, 12, 0, "IMAGE"],
+    [16, 12, 0, 13, 0, "IMAGE"]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {},
+  "version": 0.4
+}
